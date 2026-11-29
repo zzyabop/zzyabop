@@ -43,7 +43,7 @@
       <button class="nav-item" data-view="history"><svg><use href="#i-history"/></svg><span>历史</span></button>
     </nav>
     <div class="top-actions">
-      <div class="currency" title="模拟器不消耗任何真实资源"><span class="currency-orb"></span><span>纠缠之缘</span><strong>∞</strong></div>
+      <button id="currency-add" class="currency" type="button" title="当前累计 0 抽，点击添加抽数" aria-label="当前累计 0 抽，点击添加抽数"><span class="currency-orb"></span><span>纠缠之缘</span><strong id="currency-total" aria-live="polite">0</strong><span class="currency-plus" aria-hidden="true">+</span></button>
       <button id="install-button" class="icon-button hidden" title="安装到桌面" aria-label="安装到桌面"><svg><use href="#i-install"/></svg></button>
       <button id="settings-button" class="icon-button" title="设置" aria-label="设置"><svg><use href="#i-settings"/></svg></button>
     </div>
@@ -118,8 +118,8 @@
           <section class="action-deck">
             <div class="deck-tools"><button id="custom-wish-open" class="quick-hundred-button">自定义抽数<svg><use href="#i-chevron"/></svg></button><button id="quick-hundred" class="quick-hundred-button" title="直接计算100次结果，不播放动画">极速百连<svg><use href="#i-chevron"/></svg></button></div>
             <div class="wish-actions">
-              <button id="wish-one" class="wish-button wish-once"><span>祈愿 1 次</span><small><i class="fate-gem"></i>无限</small></button>
-              <button id="wish-ten" class="wish-button wish-ten"><span>祈愿 10 次</span><small><i class="fate-gem"></i>无限</small></button>
+              <button id="wish-one" class="wish-button wish-once"><span>祈愿 1 次</span><small><i class="fate-gem"></i>免费模拟</small></button>
+              <button id="wish-ten" class="wish-button wish-ten"><span>祈愿 10 次</span><small><i class="fate-gem"></i>免费模拟</small></button>
             </div>
           </section>
         </div>

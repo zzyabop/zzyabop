@@ -247,7 +247,11 @@ function renderPity() {
 
 function renderLifetimeStats() {
   const stats = state.stats;
-  $('#session-total').textContent = number(stats.total);
+  const totalText = number(stats.total);
+  $('#currency-total').textContent = totalText;
+  $('#currency-add').title = `当前累计 ${totalText} 抽，点击添加抽数`;
+  $('#currency-add').setAttribute('aria-label', `当前累计 ${totalText} 抽，点击添加抽数`);
+  $('#session-total').textContent = totalText;
   $('#session-five').textContent = number(stats.five);
   $('#session-average').textContent = stats.five ? `${(stats.fivePitySum / stats.five).toFixed(1)} 抽` : '—';
   $('#session-primogems').textContent = number(stats.total * 160);
@@ -315,7 +319,7 @@ function updateStatistics(records, banner) {
 }
 
 function setWishButtons(disabled) {
-  ['#wish-one', '#wish-ten', '#quick-hundred', '#custom-wish-open'].forEach(selector => $(selector).disabled = disabled);
+  ['#wish-one', '#wish-ten', '#quick-hundred', '#custom-wish-open', '#currency-add'].forEach(selector => $(selector).disabled = disabled);
 }
 
 async function performWishes(count) {
@@ -656,13 +660,16 @@ function updateCustomWishPreview() {
   return count;
 }
 
-$('#custom-wish-open').addEventListener('click', () => {
+function openCustomWishDialog() {
+  if (busy) return;
   $('#custom-wish-count').value = '0';
   updateCustomWishPreview();
   openDialog('#custom-wish-dialog');
   $('#custom-wish-count').focus();
   $('#custom-wish-count').select();
-});
+}
+$('#custom-wish-open').addEventListener('click', openCustomWishDialog);
+$('#currency-add').addEventListener('click', openCustomWishDialog);
 $('#custom-wish-count').addEventListener('input', updateCustomWishPreview);
 $('#custom-wish-presets').addEventListener('click', event => {
   const button = event.target.closest('[data-count]');
