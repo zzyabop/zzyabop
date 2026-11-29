@@ -43,7 +43,7 @@
       <button class="nav-item" data-view="history"><svg><use href="#i-history"/></svg><span>历史</span></button>
     </nav>
     <div class="top-actions">
-      <button id="currency-add" class="currency" type="button" title="当前累计 0 抽，点击添加抽数" aria-label="当前累计 0 抽，点击添加抽数"><span class="currency-orb"></span><span>纠缠之缘</span><strong id="currency-total" aria-live="polite">0</strong><span class="currency-plus" aria-hidden="true">+</span></button>
+      <button id="currency-add" class="currency" type="button" title="当前有 0 个纠缠之缘，点击添加" aria-label="当前有 0 个纠缠之缘，点击添加"><span class="currency-orb"></span><span>纠缠之缘</span><strong id="currency-total" aria-live="polite">0</strong><span class="currency-plus" aria-hidden="true">+</span></button>
       <button id="install-button" class="icon-button hidden" title="安装到桌面" aria-label="安装到桌面"><svg><use href="#i-install"/></svg></button>
       <button id="settings-button" class="icon-button" title="设置" aria-label="设置"><svg><use href="#i-settings"/></svg></button>
     </div>
@@ -116,10 +116,10 @@
             <div class="offline-note"><span class="status-dot"></span>本地运行 · 自动存档</div>
           </aside>
           <section class="action-deck">
-            <div class="deck-tools"><button id="custom-wish-open" class="quick-hundred-button">自定义抽数<svg><use href="#i-chevron"/></svg></button><button id="quick-hundred" class="quick-hundred-button" title="直接计算100次结果，不播放动画">极速百连<svg><use href="#i-chevron"/></svg></button></div>
+            <div class="deck-tools"><button id="custom-wish-open" class="quick-hundred-button">自定义抽数<svg><use href="#i-chevron"/></svg></button><button id="quick-hundred" class="quick-hundred-button" title="直接计算100次结果，消耗100个纠缠之缘，不播放动画">极速百连<svg><use href="#i-chevron"/></svg></button></div>
             <div class="wish-actions">
-              <button id="wish-one" class="wish-button wish-once"><span>祈愿 1 次</span><small><i class="fate-gem"></i>免费模拟</small></button>
-              <button id="wish-ten" class="wish-button wish-ten"><span>祈愿 10 次</span><small><i class="fate-gem"></i>免费模拟</small></button>
+              <button id="wish-one" class="wish-button wish-once"><span>祈愿 1 次</span><small><i class="fate-gem"></i>消耗 1 个</small></button>
+              <button id="wish-ten" class="wish-button wish-ten"><span>祈愿 10 次</span><small><i class="fate-gem"></i>消耗 10 个</small></button>
             </div>
           </section>
         </div>
@@ -216,21 +216,21 @@
       <label><span><strong>出货音效</strong><small>使用浏览器本地合成，不加载音频</small></span><input id="setting-sound" type="checkbox" class="switch"></label>
       <label><span><strong>减少动态效果</strong><small>关闭背景漂浮与卡片入场动画</small></span><input id="setting-motion" type="checkbox" class="switch"></label>
     </div>
-    <div class="settings-data"><h3>数据管理</h3><p>卡池、保底、图鉴与统计自动保存在当前浏览器。祈愿明细使用 IndexedDB 保存。</p><button id="reset-pity" class="secondary-button"><svg><use href="#i-reset"/></svg>重置当前类型保底</button><button id="restore-banners" class="secondary-button">恢复全部默认卡池</button><button id="reset-all" class="danger-button"><svg><use href="#i-trash"/></svg>清空全部数据</button></div>
+    <div class="settings-data"><h3>数据管理</h3><p>纠缠之缘、卡池、保底、图鉴与统计自动保存在当前浏览器。祈愿明细使用 IndexedDB 保存。</p><button id="reset-pity" class="secondary-button"><svg><use href="#i-reset"/></svg>重置当前类型保底</button><button id="restore-banners" class="secondary-button">恢复全部默认卡池</button><button id="reset-all" class="danger-button"><svg><use href="#i-trash"/></svg>清空全部数据</button></div>
   </dialog>
 
   <dialog id="confirm-dialog" class="dialog confirm-dialog"><div class="dialog-header"><h2 id="confirm-title"></h2><button class="icon-button" data-close="confirm-dialog"><svg><use href="#i-close"/></svg></button></div><p id="confirm-message"></p><div class="dialog-footer"><button class="secondary-button" data-close="confirm-dialog">取消</button><button id="confirm-action" class="danger-button">确认</button></div></dialog>
 
   <dialog id="custom-wish-dialog" class="dialog custom-wish-dialog">
-    <div class="dialog-header"><div><span class="eyebrow">CUSTOM WISHES</span><h2>添加抽数</h2><p>从 0 抽开始，本次加多少由你决定，所有结果都会逐条保存。</p></div><button class="icon-button" data-close="custom-wish-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-header"><div><span id="custom-wish-kicker" class="eyebrow">FATE SUPPLY</span><h2 id="custom-wish-title">添加纠缠之缘</h2><p id="custom-wish-description">从 0 个开始，添加数量由你决定；添加后需要再点击祈愿才会消耗。</p></div><button class="icon-button" data-close="custom-wish-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
     <div class="custom-wish-content">
-      <label class="custom-count-field"><span>本次新增抽数</span><div><input id="custom-wish-count" type="number" min="0" max="10000" step="1" value="0" inputmode="numeric" aria-describedby="custom-wish-preview"><b>抽</b></div></label>
+      <label class="custom-count-field"><span id="custom-wish-label">本次新增数量</span><div><input id="custom-wish-count" type="number" min="0" max="10000" step="1" value="0" inputmode="numeric" aria-describedby="custom-wish-preview"><b id="custom-wish-unit">个</b></div></label>
       <div id="custom-wish-presets" class="custom-wish-presets"><button data-count="1">+1</button><button data-count="10">+10</button><button data-count="100">+100</button><button data-count="1000">+1,000</button><button data-count="5000">+5,000</button><button data-count="0" data-reset>归零</button></div>
-      <div id="custom-wish-preview" class="custom-wish-preview" aria-live="polite"><div><span>当前累计</span><strong id="custom-wish-current">0 抽</strong></div><b>+</b><div><span>本次新增</span><strong id="custom-wish-added">0 抽</strong></div><b>=</b><div><span>完成后累计</span><strong id="custom-wish-result">0 抽</strong></div></div>
-      <p id="custom-wish-validation" class="custom-wish-validation" aria-live="polite">可输入任意整数，也可点击快捷按钮连续累加；单次最多新增 10,000 抽。</p>
-      <p class="custom-wish-note"><svg><use href="#i-info"/></svg>总抽数没有上限，可不限次数继续添加。大批量祈愿不播放动画，结果页展示统计与五星清单。</p>
+      <div id="custom-wish-preview" class="custom-wish-preview" aria-live="polite"><div><span id="custom-wish-current-label">当前纠缠之缘</span><strong id="custom-wish-current">0 个</strong></div><b id="custom-wish-operator">+</b><div><span id="custom-wish-added-label">本次新增</span><strong id="custom-wish-added">0 个</strong></div><b>=</b><div><span id="custom-wish-result-label">添加后持有</span><strong id="custom-wish-result">0 个</strong></div></div>
+      <p id="custom-wish-validation" class="custom-wish-validation" aria-live="polite">可输入任意整数，也可点击快捷按钮连续累加；单次最多添加 10,000 个。</p>
+      <p class="custom-wish-note"><svg><use href="#i-info"/></svg><span id="custom-wish-note">添加只增加纠缠之缘，不会自动抽卡；可不限次数继续添加。</span></p>
     </div>
-    <div class="dialog-footer"><button class="secondary-button" data-close="custom-wish-dialog">取消</button><button id="custom-wish-confirm" class="primary-button"><svg><use href="#i-sparkle"/></svg>开始祈愿</button></div>
+    <div class="dialog-footer"><button class="secondary-button" data-close="custom-wish-dialog">取消</button><button id="custom-wish-confirm" class="primary-button"><svg><use href="#i-sparkle"/></svg><span id="custom-wish-confirm-label">添加</span></button></div>
   </dialog>
 
   <dialog id="quick-dialog" class="dialog quick-dialog"><div class="dialog-header"><div><span class="eyebrow">WISH SUMMARY</span><h2 id="quick-title">祈愿结果统计</h2><p id="quick-saved-note">全部结果已保存到历史记录。</p></div><button class="icon-button" data-close="quick-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div id="quick-content"></div><div class="dialog-footer"><button class="secondary-button" data-close="quick-dialog">关闭</button><button id="quick-history" class="primary-button">查看完整记录</button></div></dialog>

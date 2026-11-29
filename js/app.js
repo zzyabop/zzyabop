@@ -30,6 +30,7 @@ function freshState() {
     banners: clone(DEFAULT_BANNERS),
     pools: { character: createPoolState(), weapon: createPoolState(), chronicled: createPoolState(), standard: createPoolState() },
     inventory: {},
+    fates: 0,
     stats: { total: 0, five: 0, four: 0, three: 0, fivePitySum: 0, upFive: 0, radiance: 0, histogram: Array(9).fill(0), perBanner: {} },
     settings: { animation: 'full', sound: false, motion: false },
     sequence: 0,
@@ -50,6 +51,7 @@ function hydrateState() {
     pools: {},
   };
   for (const key of Object.keys(base.pools)) merged.pools[key] = { ...base.pools[key], ...(saved.pools?.[key] || {}) };
+  merged.fates = Number.isFinite(Number(merged.fates)) ? Math.max(0, Math.floor(Number(merged.fates))) : 0;
   merged.stats.histogram = Array.from({ length: 9 }, (_, index) => Number(saved.stats?.histogram?.[index]) || 0);
   merged.stats.perBanner = saved.stats?.perBanner || {};
   if (!merged.banners.some(banner => banner.id === merged.currentBannerId)) merged.currentBannerId = merged.banners[0].id;
@@ -247,11 +249,11 @@ function renderPity() {
 
 function renderLifetimeStats() {
   const stats = state.stats;
-  const totalText = number(stats.total);
-  $('#currency-total').textContent = totalText;
-  $('#currency-add').title = `当前累计 ${totalText} 抽，点击添加抽数`;
-  $('#currency-add').setAttribute('aria-label', `当前累计 ${totalText} 抽，点击添加抽数`);
-  $('#session-total').textContent = totalText;
+  const fatesText = number(state.fates);
+  $('#currency-total').textContent = fatesText;
+  $('#currency-add').title = `当前有 ${fatesText} 个纠缠之缘，点击添加`;
+  $('#currency-add').setAttribute('aria-label', `当前有 ${fatesText} 个纠缠之缘，点击添加`);
+  $('#session-total').textContent = number(stats.total);
   $('#session-five').textContent = number(stats.five);
   $('#session-average').textContent = stats.five ? `${(stats.fivePitySum / stats.five).toFixed(1)} 抽` : '—';
   $('#session-primogems').textContent = number(stats.total * 160);
@@ -324,6 +326,16 @@ function setWishButtons(disabled) {
 
 async function performWishes(count) {
   if (busy) return;
+  if (!Number.isInteger(count) || count < 1 || count > 10000) {
+    toast('请输入 1 到 10,000 之间的整数抽数', true);
+    return;
+  }
+  const missing = count - state.fates;
+  if (missing > 0) {
+    toast(`纠缠之缘不足，还需 ${number(missing)} 个`, true);
+    openCustomWishDialog('add', missing);
+    return;
+  }
   busy = true;
   setWishButtons(true);
   const banner = clone(currentBanner());
@@ -340,6 +352,7 @@ async function performWishes(count) {
       return { ...result, seq: state.sequence + index + 1, totalPulls: state.sequence + index + 1, time: new Date(now + index).toISOString(), isNew };
     });
     await addWishes(records);
+    state.fates -= count;
     for (const record of records) state.inventory[record.itemId] = (state.inventory[record.itemId] || 0) + 1;
     state.sequence += count;
     state.pools[poolKey] = nextPool;
@@ -647,29 +660,59 @@ $('#confirm-action').addEventListener('click', async () => {
 $('#wish-one').addEventListener('click', () => performWishes(1));
 $('#wish-ten').addEventListener('click', () => performWishes(10));
 $('#quick-hundred').addEventListener('click', () => performWishes(100));
+let customWishMode = 'add';
+
 function updateCustomWishPreview() {
+  const adding = customWishMode === 'add';
   const count = Number($('#custom-wish-count').value);
   const valid = Number.isInteger(count) && count >= 0 && count <= 10000;
-  $('#custom-wish-current').textContent = `${number(state.stats.total)} 抽`;
-  $('#custom-wish-added').textContent = valid ? `${number(count)} 抽` : '—';
-  $('#custom-wish-result').textContent = valid ? `${number(state.stats.total + count)} 抽` : '—';
-  $('#custom-wish-validation').textContent = valid
-    ? count === 0 ? '尚未添加抽数；可输入任意整数，或点击快捷按钮连续累加。' : `确认后将新增 ${number(count)} 抽，已有历史、图鉴和保底都会保留。`
-    : '请输入 0 到 10,000 之间的整数抽数。';
-  $('#custom-wish-validation').classList.toggle('error', !valid);
+  const enough = count <= state.fates;
+  $('#custom-wish-current').textContent = `${number(state.fates)} 个`;
+  $('#custom-wish-added').textContent = valid ? `${number(count)} ${adding ? '个' : '抽'}` : '—';
+  $('#custom-wish-result').textContent = !valid
+    ? '—'
+    : adding ? `${number(state.fates + count)} 个` : enough ? `${number(state.fates - count)} 个` : '不足';
+  let validation;
+  if (!valid) validation = '请输入 0 到 10,000 之间的整数。';
+  else if (adding) validation = count === 0
+    ? '尚未添加；可输入任意整数，或点击快捷按钮连续累加。'
+    : `确认后将添加 ${number(count)} 个纠缠之缘，不会自动抽卡或修改历史。`;
+  else if (count === 0) validation = `请输入本次祈愿抽数；当前有 ${number(state.fates)} 个纠缠之缘。`;
+  else if (!enough) validation = `纠缠之缘不足，还需 ${number(count - state.fates)} 个；请先点击顶部添加。`;
+  else validation = `确认后消耗 ${number(count)} 个纠缠之缘，祈愿后剩余 ${number(state.fates - count)} 个。`;
+  $('#custom-wish-validation').textContent = validation;
+  $('#custom-wish-validation').classList.toggle('error', !valid || (!adding && !enough));
   return count;
 }
 
-function openCustomWishDialog() {
+function openCustomWishDialog(mode = 'add', initial = 0) {
   if (busy) return;
-  $('#custom-wish-count').value = '0';
+  customWishMode = mode === 'draw' ? 'draw' : 'add';
+  const adding = customWishMode === 'add';
+  $('#custom-wish-kicker').textContent = adding ? 'FATE SUPPLY' : 'CUSTOM WISHES';
+  $('#custom-wish-title').textContent = adding ? '添加纠缠之缘' : '自定义抽数';
+  $('#custom-wish-description').textContent = adding
+    ? '从 0 个开始，添加数量由你决定；添加后需要再点击祈愿才会消耗。'
+    : '本次抽多少由你决定，将消耗对应数量的纠缠之缘，所有结果都会逐条保存。';
+  $('#custom-wish-label').textContent = adding ? '本次新增数量' : '本次祈愿抽数';
+  $('#custom-wish-unit').textContent = adding ? '个' : '抽';
+  $('#custom-wish-current-label').textContent = '当前纠缠之缘';
+  $('#custom-wish-added-label').textContent = adding ? '本次新增' : '本次消耗';
+  $('#custom-wish-result-label').textContent = adding ? '添加后持有' : '祈愿后剩余';
+  $('#custom-wish-operator').textContent = adding ? '+' : '−';
+  $('#custom-wish-note').textContent = adding
+    ? '添加只增加纠缠之缘，不会自动抽卡；余额会保存在当前浏览器。'
+    : '大批量祈愿不播放动画，结果页展示统计与五星清单；历史、图鉴和保底正常更新。';
+  $('#custom-wish-confirm-label').textContent = adding ? '添加' : '开始祈愿';
+  const starting = Number.isFinite(Number(initial)) ? Math.max(0, Math.floor(Number(initial))) : 0;
+  $('#custom-wish-count').value = String(Math.min(10000, starting));
   updateCustomWishPreview();
   openDialog('#custom-wish-dialog');
   $('#custom-wish-count').focus();
   $('#custom-wish-count').select();
 }
-$('#custom-wish-open').addEventListener('click', openCustomWishDialog);
-$('#currency-add').addEventListener('click', openCustomWishDialog);
+$('#custom-wish-open').addEventListener('click', () => openCustomWishDialog('draw'));
+$('#currency-add').addEventListener('click', () => openCustomWishDialog('add'));
 $('#custom-wish-count').addEventListener('input', updateCustomWishPreview);
 $('#custom-wish-presets').addEventListener('click', event => {
   const button = event.target.closest('[data-count]');
@@ -680,20 +723,34 @@ $('#custom-wish-presets').addEventListener('click', event => {
   updateCustomWishPreview();
   input.focus();
 });
-function startCustomWishes() {
+function confirmCustomWish() {
+  const adding = customWishMode === 'add';
   const input = $('#custom-wish-count');
   const count = updateCustomWishPreview();
   if (!Number.isInteger(count) || count < 1 || count > 10000) {
-    toast(count === 0 ? '请先输入或选择要新增的抽数' : '请输入 1 到 10,000 之间的整数抽数', true);
+    toast(count === 0 ? `请先输入或选择要${adding ? '添加的数量' : '祈愿的抽数'}` : '请输入 1 到 10,000 之间的整数', true);
     input.focus();
+    return;
+  }
+  if (!adding && count > state.fates) {
+    toast(`纠缠之缘不足，还需 ${number(count - state.fates)} 个`, true);
+    input.focus();
+    return;
+  }
+  if (adding) {
+    state.fates += count;
+    saveState();
+    renderLifetimeStats();
+    $('#custom-wish-dialog').close();
+    toast(`已添加 ${number(count)} 个纠缠之缘，当前共有 ${number(state.fates)} 个`);
     return;
   }
   $('#custom-wish-dialog').close();
   performWishes(count);
 }
-$('#custom-wish-confirm').addEventListener('click', startCustomWishes);
+$('#custom-wish-confirm').addEventListener('click', confirmCustomWish);
 $('#custom-wish-count').addEventListener('keydown', event => {
-  if (event.key === 'Enter') startCustomWishes();
+  if (event.key === 'Enter') confirmCustomWish();
 });
 $('#skip-animation').addEventListener('click', () => {
   if (revealSession) showResultSummary(revealSession.records, false);
