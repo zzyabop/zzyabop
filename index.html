@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11172b">
+  <meta name="description" content="星轨祈愿：包含全角色与武器的本地原神抽卡模拟器，支持自定义卡池、无限祈愿、图鉴与历史统计。">
+  <title>星轨祈愿 · 原神抽卡模拟器</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.6 6.7 7.1.5-5.4 4.6 1.7 7-6-3.8-6 3.8 1.7-7-5.4-4.6 7.1-.5Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 1.8c.7 5.9 4.3 9.5 10.2 10.2-5.9.7-9.5 4.3-10.2 10.2C11.3 16.3 7.7 12.7 1.8 12 7.7 11.3 11.3 7.7 12 1.8Z"/></symbol>
+    <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M7.2 7C3.8 7 2 9.1 2 12s1.8 5 5.2 5c4.7 0 6.3-10 10-10 2.8 0 4.8 1.9 4.8 5s-2 5-4.8 5c-4.7 0-6.3-10-10-10Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M15 5.5a3 3 0 0 1 0 5.8m2 2.2a4.5 4.5 0 0 1 3.5 4.4V19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 5v5h5M4.7 9.4A8 8 0 1 1 4 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9.5 3-.6 2.1-2 .9-2-.4-1.7 3 1.5 1.6v2.2l-1.5 1.6 1.7 3 2-.4 2 .9.6 2.1h3.5l.6-2.1 2-.9 2 .4 1.7-3-1.5-1.6v-2.2l1.5-1.6-1.7-3-2 .4-2-.9L13 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.3" cy="11.3" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M4 20l4.7-1 10.8-10.8a2.1 2.1 0 0 0 0-3l-.9-.9a2.1 2.1 0 0 0-3 0L4.8 15.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5V17m0-10.2v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 3h6l1 4H8Zm-2 4 1 14h8l1-14M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M20 7v5h-5m4.3 2.5A8 8 0 1 1 20 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v9m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <button class="brand" data-view="wish" aria-label="返回祈愿页面">
+      <span class="brand-mark"><svg><use href="#i-sparkle"/></svg></span>
+      <span><strong>祈愿</strong><small>WISH</small></span>
+    </button>
+    <nav class="main-nav" aria-label="主要功能">
+      <button class="nav-item active" data-view="wish"><svg><use href="#i-sparkle"/></svg><span>祈愿</span></button>
+      <button class="nav-item" data-view="collection"><svg><use href="#i-users"/></svg><span>图鉴</span></button>
+      <button class="nav-item" data-view="history"><svg><use href="#i-history"/></svg><span>历史</span></button>
+    </nav>
+    <div class="top-actions">
+      <div class="currency" title="模拟器不消耗任何真实资源"><span class="currency-orb"></span><span>纠缠之缘</span><strong>∞</strong></div>
+      <button id="install-button" class="icon-button hidden" title="安装到桌面" aria-label="安装到桌面"><svg><use href="#i-install"/></svg></button>
+      <button id="settings-button" class="icon-button" title="设置" aria-label="设置"><svg><use href="#i-settings"/></svg></button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section id="wish-view" class="app-view">
+      <div class="game-wish-screen">
+        <div class="wish-world" aria-hidden="true">
+          <div class="world-light"></div><div class="world-cloud cloud-one"></div><div class="world-cloud cloud-two"></div><div class="world-cloud cloud-three"></div>
+          <div class="world-mountains"></div><div class="world-stars"></div>
+        </div>
+
+        <div class="wish-utility-bar">
+          <button id="hero-rules" class="game-utility" aria-label="祈愿详情"><svg><use href="#i-info"/></svg><span>祈愿详情</span></button>
+          <button class="game-utility" data-view="history" aria-label="历史记录"><svg><use href="#i-history"/></svg><span>历史记录</span></button>
+          <button id="edit-banner" class="game-utility" aria-label="自定义五星和四星角色"><svg><use href="#i-edit"/></svg><span>自定义卡池</span></button>
+          <button id="target-button" class="game-utility hidden" aria-label="更换定轨"><svg><use href="#i-star"/></svg><span>更换定轨</span></button>
+        </div>
+
+        <section id="wish-hero" class="wish-hero" aria-label="当前祈愿">
+          <div class="hero-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div>
+          <div class="hero-copy">
+            <div id="hero-eyebrow" class="hero-eyebrow"></div>
+            <h1 id="hero-title"></h1>
+            <div id="hero-up-label" class="hero-up-label"></div>
+            <div id="hero-subtitle" class="hero-subtitle"></div>
+            <div id="hero-version" class="hero-version"></div>
+          </div>
+          <div id="hero-art-wrap" class="hero-art-wrap"><img id="hero-art" alt="当前UP角色"></div>
+          <div id="hero-weapon-showcase" class="hero-weapon-showcase hidden"></div>
+          <div class="hero-featured-wrap"><span class="featured-caption">四星概率提升</span><div id="hero-featured-four" class="hero-featured-four"></div></div>
+          <div class="hero-glow" aria-hidden="true"></div>
+        </section>
+
+        <aside class="pity-sidebar" aria-label="模拟器数据">
+          <details class="pity-card game-glass">
+            <summary><span><svg><use href="#i-star"/></svg>五星保底</span><strong class="game-pity-summary"><b id="pity-summary-value">0</b><i>/</i><b id="pity-summary-max">90</b></strong><svg class="summary-chevron"><use href="#i-chevron"/></svg></summary>
+            <div class="pity-detail-content">
+              <div class="pity-ring-wrap">
+                <div id="pity-ring" class="pity-ring"><div><strong id="pity-five">0</strong><span>/ 90</span></div></div>
+                <div class="pity-ring-copy"><span>距离上次五星</span><strong id="pity-remaining">最多 90 抽内必出</strong><small id="next-five-rate">下一抽五星概率 0.600%</small></div>
+              </div>
+              <div class="pity-four-row"><span>四星保底</span><div class="mini-progress"><i id="pity-four-bar"></i></div><strong id="pity-four">0 / 10</strong></div>
+              <div id="guarantee-status" class="mechanic-status"></div>
+              <div id="special-status" class="mechanic-status special"></div>
+              <span id="pool-independent" class="tiny-tag">独立计算</span>
+              <button id="open-probability" class="probability-link"><svg><use href="#i-info"/></svg>概率与机制说明</button>
+            </div>
+          </details>
+          <details class="session-card game-glass">
+            <summary><span><svg><use href="#i-sparkle"/></svg>生涯统计</span><strong id="session-total">0</strong><svg class="summary-chevron"><use href="#i-chevron"/></svg></summary>
+            <div class="session-stats">
+              <div><span>五星</span><strong id="session-five" class="gold-text">0</strong></div>
+              <div><span>平均出金</span><strong id="session-average">—</strong></div>
+              <div><span>模拟原石</span><strong id="session-primogems">0</strong></div>
+            </div>
+          </details>
+          <details class="recent-panel game-glass">
+            <summary><span><svg><use href="#i-history"/></svg>最近祈愿</span><svg class="summary-chevron"><use href="#i-chevron"/></svg></summary>
+            <div id="recent-list" class="recent-list"></div>
+          </details>
+        </aside>
+
+        <div class="wish-stage-bottom">
+          <aside class="banner-sidebar">
+            <div class="sidebar-heading"><span>祈愿列表</span><small id="data-version"></small></div>
+            <div id="banner-list" class="banner-list"></div>
+            <div class="offline-note"><span class="status-dot"></span>本地运行 · 自动存档</div>
+          </aside>
+          <section class="action-deck">
+            <div class="deck-tools"><button id="custom-wish-open" class="quick-hundred-button">自定义抽数<svg><use href="#i-chevron"/></svg></button><button id="quick-hundred" class="quick-hundred-button" title="直接计算100次结果，不播放动画">极速百连<svg><use href="#i-chevron"/></svg></button></div>
+            <div class="wish-actions">
+              <button id="wish-one" class="wish-button wish-once"><span>祈愿 1 次</span><small><i class="fate-gem"></i>无限</small></button>
+              <button id="wish-ten" class="wish-button wish-ten"><span>祈愿 10 次</span><small><i class="fate-gem"></i>无限</small></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection-view" class="app-view hidden">
+      <div class="view-heading">
+        <div><span class="eyebrow">YOUR ARCHIVE</span><h1>旅人图鉴</h1><p>每一次获得都会记录下来，重复角色也不会被遗忘。</p></div>
+        <div class="completion-badge"><strong id="collection-percent">0%</strong><span>角色收集率</span></div>
+      </div>
+      <div class="collection-summary">
+        <div class="summary-card"><span>已获得角色</span><strong id="owned-characters">0 / 124</strong></div>
+        <div class="summary-card"><span>角色获取次数</span><strong id="character-copies">0</strong></div>
+        <div class="summary-card"><span>已获得武器</span><strong id="owned-weapons">0 / 243</strong></div>
+        <div class="summary-card"><span>五星物品种类</span><strong id="owned-five-kinds">0</strong></div>
+      </div>
+      <div class="filter-bar panel">
+        <div class="segmented" id="collection-kind"><button class="active" data-kind="character">角色</button><button data-kind="weapon">武器</button></div>
+        <label class="search-box"><svg><use href="#i-search"/></svg><input id="collection-search" type="search" placeholder="搜索角色或武器…"></label>
+        <select id="collection-element" aria-label="元素筛选"><option value="all">全部元素</option><option value="pyro">火元素</option><option value="hydro">水元素</option><option value="anemo">风元素</option><option value="electro">雷元素</option><option value="dendro">草元素</option><option value="cryo">冰元素</option><option value="geo">岩元素</option></select>
+        <select id="collection-rarity" aria-label="星级筛选"><option value="all">全部星级</option><option value="5">仅五星</option><option value="4">仅四星</option><option value="3">仅三星</option></select>
+        <label class="check-label"><input id="collection-owned" type="checkbox"><span>仅看已获得</span></label>
+      </div>
+      <div id="collection-count" class="list-count"></div>
+      <div id="collection-grid" class="collection-grid"></div>
+      <div id="collection-empty" class="empty-state hidden"><svg><use href="#i-search"/></svg><h3>没有找到匹配项</h3><p>换个关键词或筛选条件试试。</p></div>
+    </section>
+
+    <section id="history-view" class="app-view hidden">
+      <div class="view-heading history-heading">
+        <div><span class="eyebrow">WISH LEDGER</span><h1>祈愿记录</h1><p>记录每一次相遇，也记录那一刻距离保底有多远。</p></div>
+        <div class="heading-actions"><button id="export-json" class="secondary-button"><svg><use href="#i-download"/></svg>导出 JSON</button><button id="export-csv" class="secondary-button">导出 CSV</button><button id="clear-history" class="danger-ghost"><svg><use href="#i-trash"/></svg>清空记录</button></div>
+      </div>
+      <div class="history-stats">
+        <div class="summary-card"><span>生涯总祈愿</span><strong id="history-total">0</strong><small id="history-primogems">折合 0 原石</small></div>
+        <div class="summary-card"><span>五星 / 四星</span><strong><span id="history-five" class="gold-text">0</span><span class="stat-separator">/</span><span id="history-four" class="purple-text">0</span></strong><small id="history-rates">出货率将在抽卡后显示</small></div>
+        <div class="summary-card"><span>平均五星抽数</span><strong id="history-average">—</strong><small id="luck-label">等待第一次金光</small></div>
+        <div class="summary-card"><span>捕获明光</span><strong id="history-radiance">0</strong><small>角色活动祈愿特殊事件</small></div>
+      </div>
+      <section class="pity-chart-card panel">
+        <div class="section-heading"><div><h2>五星出货分布</h2><p>按每次获得五星时的保底抽数统计</p></div><span class="tiny-tag">生涯数据</span></div>
+        <div id="pity-chart" class="pity-chart"></div>
+      </section>
+      <div class="filter-bar panel history-filters">
+        <label class="search-box"><svg><use href="#i-search"/></svg><input id="history-search" type="search" placeholder="搜索物品名称…"></label>
+        <select id="history-banner" aria-label="卡池筛选"><option value="all">全部卡池</option><option value="character">全部角色活动池</option></select>
+        <select id="history-rarity" aria-label="星级筛选"><option value="all">全部星级</option><option value="5">仅五星</option><option value="4">仅四星</option><option value="3">仅三星</option></select>
+        <span id="history-showing" class="history-showing"></span>
+      </div>
+      <section class="history-table-wrap panel">
+        <table class="history-table">
+          <thead><tr><th>序号</th><th>物品</th><th>卡池</th><th>星级</th><th>保底 / UP 成本</th><th>结果</th><th>时间</th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <div id="history-empty" class="empty-state"><svg><use href="#i-history"/></svg><h3>还没有祈愿记录</h3><p>回到祈愿页面，开始第一次相遇吧。</p><button class="primary-button" data-view="wish">前往祈愿</button></div>
+      </section>
+      <button id="history-more" class="load-more hidden">加载更多记录</button>
+    </section>
+  </main>
+
+  <footer class="app-footer">非官方同人模拟器，与米哈游无关 · 不涉及真实账号、充值或游戏道具 · 角色与武器素材版权归原权利人所有</footer>
+
+  <dialog id="editor-dialog" class="dialog editor-dialog">
+    <div class="dialog-header"><div><span class="eyebrow">CUSTOM BANNER</span><h2>自定义卡池</h2></div><button class="icon-button" data-close="editor-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div class="editor-name-row"><label>卡池名称<input id="editor-name" maxlength="20"></label><div id="editor-requirement" class="editor-requirement"></div></div>
+    <div id="editor-target-wrap" class="editor-target-wrap hidden"><label>定轨目标<select id="editor-target"></select></label><small>更换定轨或编辑卡池会清空命定值，抽数保底保留。</small></div>
+    <div class="filter-bar editor-filter"><label class="search-box"><svg><use href="#i-search"/></svg><input id="editor-search" type="search" placeholder="搜索可选择物品…"></label><div id="editor-kind-filter" class="segmented hidden"><button class="active" data-filter-kind="all">全部</button><button data-filter-kind="character">角色</button><button data-filter-kind="weapon">武器</button></div></div>
+    <div id="editor-sections" class="editor-sections"></div>
+    <div class="dialog-footer editor-footer"><button id="editor-reset" class="danger-ghost"><svg><use href="#i-reset"/></svg>恢复此池默认</button><span id="editor-validation"></span><div><button class="secondary-button" data-close="editor-dialog">取消</button><button id="editor-save" class="primary-button"><svg><use href="#i-check"/></svg>保存卡池</button></div></div>
+  </dialog>
+
+  <dialog id="target-dialog" class="dialog target-dialog">
+    <div class="dialog-header"><div><span class="eyebrow">EPITOMIZED PATH</span><h2>选择定轨目标</h2><p>定轨非目标五星会积累 1 点命定值；更换目标将清空命定值。</p></div><button class="icon-button" data-close="target-dialog"><svg><use href="#i-close"/></svg></button></div>
+    <div id="target-grid" class="target-grid"></div>
+  </dialog>
+
+  <dialog id="rules-dialog" class="dialog rules-dialog">
+    <div class="dialog-header"><div><span class="eyebrow">WISH DETAILS</span><h2>概率与机制说明</h2></div><button class="icon-button" data-close="rules-dialog"><svg><use href="#i-close"/></svg></button></div>
+    <div class="rules-content">
+      <div class="rules-notice"><svg><use href="#i-info"/></svg><p>基础概率、综合概率、硬保底、UP 与定轨采用官方公示。官方未公布逐抽软保底曲线，因此软保底和明光计数使用社区统计近似，不能保证与服务器内部算法逐抽一致。</p></div>
+      <details open><summary>角色活动祈愿 <span>90 抽硬保底 · 双 UP 共享</span></summary><div><p>五星基础 <b>0.600%</b>，综合 <b>1.600%</b>；第 74 抽起近似每次增加 6 个百分点，第 90 抽必出。四星基础 <b>5.100%</b>，综合 <b>13.000%</b>，最多 10 抽必出四星或以上。</p><p>非大保底时五星 UP 基础为 50%，歪常驻后下个五星必为 UP。四星 UP 同样为 50%，未中后下次四星必为 UP，三名 UP 四星等分概率。</p><p><b>捕获明光：</b>基础触发率 0.018%，连续三次都在第二次获得五星时才取得 UP 后，下一五星必触发。本模拟器采用社区反推计数：计数 0/1/2/3 时触发率约为 0.018%/0.018%/6%/100%，普通小保底获胜 -1、歪 +1、明光后归 1，使长期小保底 UP 接近官方综合 55%。</p></div></details>
+      <details><summary>武器活动祈愿 <span>80 抽硬保底 · 75% UP</span></summary><div><p>五星基础 <b>0.700%</b>，综合 <b>1.850%</b>；第 63 抽起进入近似软保底，第 80 抽必出。四星基础 <b>6.000%</b>，综合 <b>14.500%</b>，最多 10 抽必出四星或以上。</p><p>五星有 75% 为两把 UP 武器之一，歪常驻后下一五星必为 UP。若获得的五星不是定轨武器，命定值 +1；命定值为 1 时，下个五星必为定轨武器。四星 UP 采用 75% 与下次必中机制。</p></div></details>
+      <details><summary>集录祈愿（混池） <span>90 抽 · 1 点定轨</span></summary><div><p>五星与四星基础概率、保底次数同角色活动祈愿。定轨角色时，五星只会从混池角色中产出；定轨武器时，五星只会从混池武器中产出。</p><p>每次非命定五星有 50% 为目标；未中获得 1 点命定值，下一五星必为目标。四星从自定义四星清单等分随机，不设置 UP。编辑混池或更换定轨会清空命定值，保底抽数保留。</p></div></details>
+      <details><summary>常驻祈愿与自定义规则</summary><div><p>常驻池五星基础 0.600%，四星基础 5.100%，无 UP 与定轨。模型将五星均分为角色/武器两类，再在各类型内等分；四星在常驻角色与武器清单内等分。</p><p>自定义角色池须选 1 名五星与 3 名四星；武器池须选 2 把五星与 5 把四星；混池可自由组合角色和武器。自定义池允许任意角色 UP，包括旅行者，因此可获得现实中无法从祈愿获取的角色。</p></div></details>
+      <div class="rules-sources"><span>核对来源</span><a href="https://ys.mihoyo.com/main/news/public" target="_blank" rel="noreferrer">《原神》祈愿概率公示</a><a href="https://ys.mihoyo.com/main/m/news/detail/125326" target="_blank" rel="noreferrer">「捕获明光」机制有问有答</a><a href="https://gi.yatta.moe/" target="_blank" rel="noreferrer">Project Yatta 角色与武器资料</a></div>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog settings-dialog">
+    <div class="dialog-header"><div><span class="eyebrow">PREFERENCES</span><h2>模拟器设置</h2></div><button class="icon-button" data-close="settings-dialog"><svg><use href="#i-close"/></svg></button></div>
+    <div class="settings-list">
+      <label><span><strong>祈愿动画</strong><small>完整动画包含十连逐个揭示；极速百连始终不播放动画</small></span><select id="setting-animation"><option value="full">完整动画</option><option value="fast">快速动画</option><option value="off">直接显示结果</option></select></label>
+      <label><span><strong>出货音效</strong><small>使用浏览器本地合成，不加载音频</small></span><input id="setting-sound" type="checkbox" class="switch"></label>
+      <label><span><strong>减少动态效果</strong><small>关闭背景漂浮与卡片入场动画</small></span><input id="setting-motion" type="checkbox" class="switch"></label>
+    </div>
+    <div class="settings-data"><h3>数据管理</h3><p>卡池、保底、图鉴与统计自动保存在当前浏览器。祈愿明细使用 IndexedDB 保存。</p><button id="reset-pity" class="secondary-button"><svg><use href="#i-reset"/></svg>重置当前类型保底</button><button id="restore-banners" class="secondary-button">恢复全部默认卡池</button><button id="reset-all" class="danger-button"><svg><use href="#i-trash"/></svg>清空全部数据</button></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog confirm-dialog"><div class="dialog-header"><h2 id="confirm-title"></h2><button class="icon-button" data-close="confirm-dialog"><svg><use href="#i-close"/></svg></button></div><p id="confirm-message"></p><div class="dialog-footer"><button class="secondary-button" data-close="confirm-dialog">取消</button><button id="confirm-action" class="danger-button">确认</button></div></dialog>
+
+  <dialog id="custom-wish-dialog" class="dialog custom-wish-dialog">
+    <div class="dialog-header"><div><span class="eyebrow">CUSTOM WISHES</span><h2>添加抽数</h2><p>从 0 抽开始，本次加多少由你决定，所有结果都会逐条保存。</p></div><button class="icon-button" data-close="custom-wish-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div class="custom-wish-content">
+      <label class="custom-count-field"><span>本次新增抽数</span><div><input id="custom-wish-count" type="number" min="0" max="10000" step="1" value="0" inputmode="numeric" aria-describedby="custom-wish-preview"><b>抽</b></div></label>
+      <div id="custom-wish-presets" class="custom-wish-presets"><button data-count="1">+1</button><button data-count="10">+10</button><button data-count="100">+100</button><button data-count="1000">+1,000</button><button data-count="5000">+5,000</button><button data-count="0" data-reset>归零</button></div>
+      <div id="custom-wish-preview" class="custom-wish-preview" aria-live="polite"><div><span>当前累计</span><strong id="custom-wish-current">0 抽</strong></div><b>+</b><div><span>本次新增</span><strong id="custom-wish-added">0 抽</strong></div><b>=</b><div><span>完成后累计</span><strong id="custom-wish-result">0 抽</strong></div></div>
+      <p id="custom-wish-validation" class="custom-wish-validation" aria-live="polite">可输入任意整数，也可点击快捷按钮连续累加；单次最多新增 10,000 抽。</p>
+      <p class="custom-wish-note"><svg><use href="#i-info"/></svg>总抽数没有上限，可不限次数继续添加。大批量祈愿不播放动画，结果页展示统计与五星清单。</p>
+    </div>
+    <div class="dialog-footer"><button class="secondary-button" data-close="custom-wish-dialog">取消</button><button id="custom-wish-confirm" class="primary-button"><svg><use href="#i-sparkle"/></svg>开始祈愿</button></div>
+  </dialog>
+
+  <dialog id="quick-dialog" class="dialog quick-dialog"><div class="dialog-header"><div><span class="eyebrow">WISH SUMMARY</span><h2 id="quick-title">祈愿结果统计</h2><p id="quick-saved-note">全部结果已保存到历史记录。</p></div><button class="icon-button" data-close="quick-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div id="quick-content"></div><div class="dialog-footer"><button class="secondary-button" data-close="quick-dialog">关闭</button><button id="quick-history" class="primary-button">查看完整记录</button></div></dialog>
+
+  <div id="wish-overlay" class="wish-overlay hidden" role="dialog" aria-modal="true" aria-label="祈愿结果">
+    <div id="meteor-scene" class="meteor-scene">
+      <!-- Local wish-reference footage from public Bilibili clips: BV1A44y1L7V5 and four companion clips. -->
+      <video id="wish-animation-video" class="wish-animation-video" muted playsinline preload="auto" aria-hidden="true"></video>
+      <div class="meteor-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="meteor-stars"></div><div class="meteor-horizon" aria-hidden="true"></div><div class="meteor-trails" aria-hidden="true"><i style="--trail:0"></i><i style="--trail:1"></i><i style="--trail:2"></i><i style="--trail:3"></i><i style="--trail:4"></i><i style="--trail:5"></i><i style="--trail:6"></i><i style="--trail:7"></i><i style="--trail:8"></i><i style="--trail:9"></i></div><div class="meteor-flash"></div><div class="meteor-copy"><span>愿此行，终抵群星</span></div>
+    </div>
+    <button id="skip-animation" class="overlay-skip">跳过动画<svg><use href="#i-chevron"/></svg></button>
+    <section id="reveal-scene" class="reveal-scene hidden" aria-label="逐个揭示祈愿结果">
+      <div id="reveal-stage" class="reveal-stage" aria-live="polite"></div>
+      <div id="reveal-progress" class="reveal-progress" aria-hidden="true"></div>
+      <button id="reveal-next" class="reveal-next" type="button">点击继续<svg><use href="#i-chevron"/></svg></button>
+    </section>
+    <div id="results-scene" class="results-scene hidden"><div class="results-heading"><span id="results-kicker">祈愿结果</span><h2 id="results-title">新的相遇</h2></div><div id="results-grid" class="results-grid"></div><button id="close-results" class="primary-button">收下结果</button></div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

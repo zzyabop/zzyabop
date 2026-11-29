@@ -1,0 +1,19 @@
+{
+  "name": "星轨祈愿 · 原神抽卡模拟器",
+  "short_name": "星轨祈愿",
+  "description": "全角色与武器的本地抽卡模拟器，支持自定义卡池、无限祈愿和历史统计。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#11182c",
+  "theme_color": "#11182c",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "开始祈愿", "url": "./index.html", "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "旅人图鉴", "url": "./index.html#collection", "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ]
+}
