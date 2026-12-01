@@ -3,7 +3,7 @@ import { RULES, createPoolState, getFiveRate, getFourRate, getRadianceChance, si
 import { addWishes, fetchWishes, getAllWishes, clearWishes, loadLocal, saveLocal, removeLocal } from './storage.js';
 import { createEditor } from './editor.js';
 import { createViews } from './views.js';
-import { itemArt, imageFallback } from './art.js';
+import { itemArt, revealArt, imageFallback } from './art.js';
 import { characterWishTitle } from './banners.js';
 
 const $ = selector => document.querySelector(selector);
@@ -440,7 +440,7 @@ function renderRevealStep() {
   $('#reveal-stage').innerHTML = `
     <div class="reveal-burst" aria-hidden="true"></div><div class="reveal-ring" aria-hidden="true"></div>
     <article class="reveal-item ${item.kind}">
-      <div class="reveal-item-art"><img src="${itemArt(item)}" ${imageFallback(item)} alt="${escapeHtml(item.name)}"></div>
+      <div class="reveal-item-art"><img src="${revealArt(item)}" ${imageFallback(item)} alt="${escapeHtml(item.name)}"></div>
       <div class="reveal-item-copy">
         <span class="reveal-kicker">${kicker}</span>
         ${record.isNew ? '<span class="reveal-new">NEW</span>' : ''}

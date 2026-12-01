@@ -1,5 +1,5 @@
 importScripts('assets-manifest.js');
-const CACHE = 'stellar-wishes-v11';
+const CACHE = 'stellar-wishes-v12';
 const CORE = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'assets/icon.svg', 'js/app.js', 'js/data.js', 'js/gacha.js', 'js/storage.js', 'js/editor.js', 'js/views.js', 'js/art.js', 'js/banners.js'];
 
 self.addEventListener('install', event => {
