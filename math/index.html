@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="知微数学复习工作台：高等数学教材习题、数学分析拓展、错题整理与智能组卷。">
+  <title>知微 · 高等数学复习工作台</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+    window.typesetMath = function(root) {
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetClear && MathJax.typesetClear(root ? [root] : undefined);
+        MathJax.typesetPromise(root ? [root] : undefined).catch(function(error) { console.warn('公式排版失败', error); });
+      }
+    };
+  </script>
+  <script defer src="assets/vendor/mathjax-tex-svg.js"></script>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5H15v-7H9v7H3.5a.5.5 0 0 1-.5-.5z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 3.5h6a3 3 0 0 1 2 2.8V21a3 3 0 0 0-2-1.5H4zM20 3.5h-6a3 3 0 0 0-2 2.8V21a3 3 0 0 1 2-1.5h6z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 3v18M11 8h5M11 12h5"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v16h16V5a1 1 0 0 0-1-1h-4"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m8 13 2.5 2.5L16 10M8 18h8"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 14v6h16v-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m0 0 5-5m-5 5-5-5M4 20h16"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/><path d="M17 11h.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 3h6l1 4H8zM6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M8.5 15.5a7 7 0 1 1 7 0L15 18H9zM9 21h6M12 2V0M4 5 2.5 3.5M20 5l1.5-1.5"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="知微首页">
+        <span class="brand-mark">∫</span>
+        <span><strong>知微</strong><small>数学复习工作台</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item active" data-view="dashboard"><svg><use href="#i-home"/></svg><span>学习总览</span></button>
+        <button class="nav-item" data-view="library"><svg><use href="#i-book"/></svg><span>题库检索</span><span class="nav-count" id="navQuestionCount">0</span></button>
+        <button class="nav-item" data-view="mistakes"><svg><use href="#i-note"/></svg><span>我的错题</span><span class="nav-count warm" id="navWrongCount">0</span></button>
+        <button class="nav-item" data-view="quiz"><svg><use href="#i-quiz"/></svg><span>智能小测</span></button>
+        <button class="nav-item" data-view="imports"><svg><use href="#i-upload"/></svg><span>资料与数据</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="source-note">
+        <span class="source-note-icon">北</span>
+        <div><strong>北大版高数 · 第三版上下册</strong><p id="sidebarSourceText">教材原题、公开真题与原创专项</p></div>
+      </div>
+      <div class="sidebar-footer">数据仅保存在当前浏览器<br><button class="text-button" id="openBackup">备份与隐私</button></div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="打开导航"><svg><use href="#i-menu"/></svg></button>
+        <div class="breadcrumb"><span>知微研习</span><span class="breadcrumb-separator">/</span><strong id="currentViewName">学习总览</strong></div>
+        <div class="topbar-actions">
+          <button class="quick-search" id="quickSearch"><svg><use href="#i-search"/></svg><span>搜索题目、知识点</span><kbd>/</kbd></button>
+          <button class="avatar" id="avatarButton" title="查看学习统计">数</button>
+        </div>
+      </header>
+
+      <section class="app-view active" id="view-dashboard" data-title="学习总览">
+        <div class="dashboard-hero">
+          <div class="hero-copy">
+            <span class="eyebrow">MATHEMATICS, MADE CLEAR</span>
+            <h1>把每一道错题，<br>变成下一次<span>得分。</span></h1>
+            <p>教材同步、分析拓展、错因复盘与智能组卷，<br class="desktop-only">让每一次练习都有明确的方向。</p>
+            <div class="hero-actions">
+              <button class="button primary" data-go-library>开始刷题<svg><use href="#i-arrow"/></svg></button>
+              <button class="button ghost-light" data-go-quiz>生成小测</button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="formula formula-one">e<sup>iπ</sup> + 1 = 0</div>
+            <div class="formula formula-two">∫ f(x) dx</div>
+            <div class="formula formula-three">lim<sub>n→∞</sub></div>
+            <div class="hero-integral">∫</div>
+            <div class="hero-card"><span>今日专注</span><strong>理解，而非记住</strong><small>一题 · 一法 · 一得</small></div>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="dashboardStats"></div>
+
+        <div class="dashboard-grid">
+          <section class="panel chapter-panel">
+            <div class="section-heading"><div><span class="section-kicker">KNOWLEDGE MAP</span><h2>按章节稳步前进</h2></div><button class="text-link" data-go-library>完整题库<svg><use href="#i-arrow"/></svg></button></div>
+            <div class="course-tabs" role="tablist" aria-label="课程切换">
+              <button class="course-tab active" data-dashboard-course="calculus">高等数学</button>
+              <button class="course-tab" data-dashboard-course="analysis">数学分析拓展</button>
+            </div>
+            <div class="chapter-grid" id="dashboardChapters"></div>
+          </section>
+          <aside class="panel review-panel">
+            <div class="section-heading compact"><div><span class="section-kicker">REVIEW QUEUE</span><h2>今日复习</h2></div><span class="soft-badge">错题驱动</span></div>
+            <div id="reviewQueue"></div>
+          </aside>
+        </div>
+        <div class="content-disclosure"><svg><use href="#i-bulb"/></svg><p><strong>内容说明：</strong>教材题按你提供的第三版上下册 PDF 整理并保留原页；公开真题与公开模拟卷分列，谢彦桐资料单独标注；新增专项题明确标注“原创”。扫描识别内容若需校对，会同时提供原卷或原始出处，不把 OCR 结果冒充无误定稿。</p></div>
+      </section>
+
+      <section class="app-view" id="view-library" data-title="题库检索">
+        <div class="page-heading">
+          <div><span class="eyebrow dark">QUESTION LIBRARY</span><h1>题库检索</h1><p>输入关键词即可即时定位；点击题目查看答案、分步解析与易错点。</p></div>
+          <button class="button secondary" id="libraryImport"><svg><use href="#i-upload"/></svg>导入题目</button>
+        </div>
+        <div class="library-toolbar panel">
+          <label class="search-field"><svg><use href="#i-search"/></svg><input id="questionSearch" type="search" placeholder="搜索题号、题干、知识点、方法……" autocomplete="off"><kbd>/</kbd></label>
+          <div class="filter-row">
+            <select id="courseFilter" aria-label="课程"><option value="all">全部课程</option><option value="calculus">高等数学</option><option value="analysis">数学分析拓展</option></select>
+            <select id="chapterFilter" aria-label="章节"><option value="all">全部章节</option></select>
+            <select id="sourceFilter" aria-label="来源"><option value="all">全部来源</option><option value="textbook">教材原题</option><option value="sync">原创同步</option><option value="midterm">期中题</option><option value="final">期末题</option><option value="analysis">分析拓展</option><option value="custom">自行导入</option></select>
+            <select id="paperFilter" aria-label="试卷"><option value="all">全部试卷</option></select>
+            <select id="difficultyFilter" aria-label="难度"><option value="all">全部难度</option><option value="1">入门 ★</option><option value="2">基础 ★★</option><option value="3">进阶 ★★★</option><option value="4">挑战 ★★★★</option><option value="5">竞赛 ★★★★★</option></select>
+            <select id="statusFilter" aria-label="掌握状态"><option value="all">全部状态</option><option value="unseen">未练习</option><option value="favorite">已收藏</option><option value="mastered">已掌握</option><option value="wrong">错题</option></select>
+            <button class="text-button clear-filters" id="clearFilters">清空筛选</button>
+          </div>
+        </div>
+        <div class="active-filter-summary"><span id="resultCount">0 道题</span><span id="filterDescription">按教材章节排序</span></div>
+        <div class="library-layout">
+          <div class="question-list" id="questionList"></div>
+          <article class="question-detail panel" id="questionDetail" aria-live="polite"></article>
+        </div>
+      </section>
+
+      <section class="app-view" id="view-mistakes" data-title="我的错题">
+        <div class="page-heading">
+          <div><span class="eyebrow dark">MISTAKE NOTEBOOK</span><h1>错题不是包袱，是路标</h1><p>记录错误原因，按“待巩固 / 已掌握”追踪真正的进步。</p></div>
+          <button class="button secondary" id="manageErrorPoints"><svg><use href="#i-plus"/></svg>管理易错点</button>
+        </div>
+        <div class="mistake-stats" id="mistakeStats"></div>
+        <div class="panel mistake-panel">
+          <div class="mistake-toolbar">
+            <div class="segmented" id="mistakeTabs"><button class="active" data-mistake-status="pending">待巩固</button><button data-mistake-status="mastered">已掌握</button><button data-mistake-status="all">全部</button></div>
+            <select id="errorPointFilter" aria-label="按错因筛选"><option value="all">全部错因</option></select>
+          </div>
+          <div id="mistakeList"></div>
+        </div>
+      </section>
+
+      <section class="app-view" id="view-quiz" data-title="智能小测">
+        <div id="quizSetup">
+          <div class="page-heading"><div><span class="eyebrow dark">ADAPTIVE QUIZ</span><h1>为自己出一张好试卷</h1><p>按考试结构平衡章节与难度，也可以只针对错题回炉。</p></div></div>
+          <div class="quiz-grid">
+            <section class="panel quiz-config">
+              <div class="config-section"><label class="config-label">01 · 选择组卷模式</label><div class="blueprint-grid" id="blueprintGrid">
+                <button class="blueprint-card active" data-blueprint="midterm"><span class="blueprint-icon">期中</span><strong>期中结构</strong><small>极限 · 导数 · 积分为主</small></button>
+                <button class="blueprint-card" data-blueprint="final"><span class="blueprint-icon">期末</span><strong>期末结构</strong><small>覆盖多元与级数综合题</small></button>
+                <button class="blueprint-card" data-blueprint="wrong"><span class="blueprint-icon">错题</span><strong>错题回炉</strong><small>优先抽取待巩固错题</small></button>
+              </div></div>
+              <div class="config-section"><label class="config-label">02 · 设置练习范围</label><div class="form-grid">
+                <label>课程范围<select id="quizCourse"><option value="all">全部课程</option><option value="calculus">仅高等数学</option><option value="analysis">仅数学分析拓展</option></select></label>
+                <label>学期范围<select id="quizVolume"><option value="all">全部学期</option><option value="B1">B1 · 高数上</option><option value="B2">B2 · 高数下</option></select></label>
+                <label>指定章节<select id="quizChapter"><option value="all">自动平衡章节</option></select></label>
+                <label>题目数量<input id="quizCount" type="number" min="3" max="30" value="10"></label>
+                <label>建议时长（分钟）<input id="quizDuration" type="number" min="5" max="240" value="45"></label>
+              </div></div>
+              <div class="config-section"><label class="config-label">03 · 难度与偏好</label><div class="difficulty-picker" id="quizDifficulty"><button data-level="basic">基础巩固</button><button class="active" data-level="mixed">混合难度</button><button data-level="advanced">进阶挑战</button></div><label class="check-label"><input id="quizPrioritizeWrong" type="checkbox" checked><span>优先安排我的待巩固错题</span></label><label class="check-label"><input id="quizAutoWrong" type="checkbox" checked><span>交卷后将答错题目自动加入错题本</span></label></div>
+              <button class="button primary generate-button" id="generateQuiz">智能生成试卷<svg><use href="#i-arrow"/></svg></button>
+            </section>
+            <aside class="quiz-aside">
+              <div class="panel blueprint-summary"><span class="section-kicker">PAPER BLUEPRINT</span><h3>本次组卷预览</h3><div id="quizPreview"></div><p class="muted small">若某类题目不足，将从同一章节的其他题源补足，并在试卷说明中提示。</p></div>
+              <div class="panel quiz-history"><div class="section-heading compact"><h3>最近小测</h3><span id="historyCount" class="soft-badge">0 次</span></div><div id="quizHistory"></div></div>
+            </aside>
+          </div>
+          <section class="panel exam-paper-browser">
+            <div class="section-heading"><div><span class="section-kicker">PKU EXAM ARCHIVE</span><h2>北大高数 B 真题与模拟卷</h2><p class="muted">按学期与考试阶段归档；整卷练习会保留原题顺序。</p></div><span class="soft-badge" id="examPaperCount">0 套</span></div>
+            <div class="exam-paper-toolbar"><select id="examVolumeFilter" aria-label="学期"><option value="all">B1 + B2</option><option value="B1">B1 · 上学期</option><option value="B2">B2 · 下学期</option></select><select id="examKindFilter" aria-label="考试阶段"><option value="all">期中 + 期末</option><option value="midterm">仅期中</option><option value="final">仅期末</option></select><select id="examYearFilter" aria-label="年份"><option value="all">全部年份</option></select></div>
+            <div class="exam-paper-grid" id="examPaperGrid"></div>
+          </section>
+        </div>
+        <div id="activeQuiz" class="active-quiz" hidden></div>
+      </section>
+
+      <section class="app-view" id="view-imports" data-title="资料与数据">
+        <div class="page-heading"><div><span class="eyebrow dark">YOUR MATERIALS</span><h1>资料与数据</h1><p>把获授权的教材、真题或讲义整理成统一格式；所有内容只在本机浏览器处理。</p></div></div>
+        <div class="import-grid">
+          <section class="panel import-card">
+            <span class="step-number">01</span><h2>批量导入题目</h2><p>支持 JSON 文件或直接粘贴。可包含教材页码、原题答案、详细解析、章节与标签。</p>
+            <label class="drop-zone" id="dropZone"><input id="jsonFileInput" type="file" accept=".json,application/json" hidden><svg><use href="#i-upload"/></svg><strong>选择或拖入 JSON 文件</strong><small>导入前会校验字段，重复题号不会被静默覆盖</small></label>
+            <div class="or-divider">或粘贴 JSON</div>
+            <textarea id="importText" class="import-textarea" placeholder='[{"id":"CUSTOM-001","title":"我的题目","chapter":"limit","stem":"……","answer":"……"}]'></textarea>
+            <div class="import-actions"><button class="button primary" id="importQuestions">校验并导入</button><button class="button ghost" id="loadTemplate">填入模板</button><button class="text-button" id="downloadTemplate">下载模板</button></div>
+            <div class="import-feedback" id="importFeedback" aria-live="polite"></div>
+          </section>
+          <aside class="import-side">
+            <section class="panel field-guide"><span class="section-kicker">DATA FORMAT</span><h3>建议字段</h3><dl><div><dt>chapter</dt><dd>章节 ID，如 limit、series</dd></div><div><dt>stem / answer</dt><dd>题干与答案，必填</dd></div><div><dt>steps</dt><dd>分步解析，每项含 title、content</dd></div><div><dt>page</dt><dd>教材或资料原页码，便于回查</dd></div><div><dt>kind</dt><dd>textbook / midterm / final / custom</dd></div></dl><button class="text-link" id="showChapterIds">查看全部章节 ID<svg><use href="#i-arrow"/></svg></button><div id="chapterIdList" class="chapter-id-list" hidden></div></section>
+            <section class="panel backup-card"><span class="section-kicker">LOCAL BACKUP</span><h3>备份学习数据</h3><p>导出自行导入的题目、错题、易错点、收藏与小测记录。</p><button class="button secondary full" id="exportBackup"><svg><use href="#i-download"/></svg>导出完整备份</button><button class="button ghost full" id="exportWrong">导出错题本</button><button class="text-button danger" id="resetData">清除本机学习数据</button></section>
+          </aside>
+        </div>
+        <section class="panel source-catalog"><div class="section-heading"><div><span class="section-kicker">SOURCE CATALOG</span><h2>资料覆盖情况</h2></div></div><div id="sourceCatalog"></div></section>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-bottom-nav" aria-label="移动导航"><button class="active" data-view="dashboard"><svg><use href="#i-home"/></svg><span>总览</span></button><button data-view="library"><svg><use href="#i-book"/></svg><span>题库</span></button><button data-view="mistakes"><svg><use href="#i-note"/></svg><span>错题</span></button><button data-view="quiz"><svg><use href="#i-quiz"/></svg><span>小测</span></button><button data-view="imports"><svg><use href="#i-upload"/></svg><span>资料</span></button></nav>
+
+  <dialog id="wrongDialog" class="app-dialog"><form id="wrongForm"><div class="dialog-header"><div><span class="section-kicker">ADD TO NOTEBOOK</span><h2>记录这次错误</h2></div><button type="button" class="icon-button" data-close-dialog="wrongDialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><p id="wrongDialogQuestion" class="dialog-question"></p><input type="hidden" id="wrongQuestionId"><label class="dialog-field">选择主要错因<select id="wrongErrorPoint" required></select></label><div class="quick-error-options" id="quickErrorOptions"></div><label class="dialog-field">补充易错点或复盘笔记<textarea id="wrongNote" rows="4" placeholder="例如：等价无穷小只能在乘除因子中使用；我忽略了 Taylor 展开阶数……"></textarea></label><div class="dialog-actions"><button type="button" class="button ghost" data-close-dialog="wrongDialog">取消</button><button type="submit" class="button primary">保存到错题本</button></div></form></dialog>
+
+  <dialog id="errorDialog" class="app-dialog"><div class="dialog-header"><div><span class="section-kicker">ERROR TAXONOMY</span><h2>管理我的易错点</h2></div><button type="button" class="icon-button" data-close-dialog="errorDialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><p class="muted">预设选项可直接使用，也可以添加更贴合自己的分类。</p><div id="errorPointList" class="error-point-list"></div><form id="errorPointForm" class="add-error-form"><input id="newErrorName" maxlength="12" placeholder="新易错点名称，如：端点漏查" required><input id="newErrorHint" maxlength="60" placeholder="一句提醒（可选）"><button class="button primary" type="submit"><svg><use href="#i-plus"/></svg>添加</button></form></dialog>
+
+  <dialog id="confirmDialog" class="app-dialog small-dialog"><div class="dialog-header"><h2 id="confirmTitle">请确认</h2><button type="button" class="icon-button" data-close-dialog="confirmDialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><p id="confirmMessage" class="muted"></p><div class="dialog-actions"><button type="button" class="button ghost" data-close-dialog="confirmDialog">取消</button><button type="button" class="button danger-button" id="confirmAction">确认</button></div></dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="textbook-data.js"></script>
+  <script src="exam-data.js"></script>
+  <script src="lecture-data.js"></script>
+  <script src="analysis-crop-data.js"></script>
+  <script src="analysis-selected-data.js"></script>
+  <script src="original-upper-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
