@@ -525,7 +525,7 @@ function showWishResults(records) {
   meteor.classList.add('video-mode');
   meteor.classList.toggle('recolor-blue', records.length > 1 && maxRarity === 3);
   const useCssFallback = () => {
-    if (overlay.classList.contains('hidden') || !$('#results-scene').classList.contains('hidden')) return;
+    if (overlay.classList.contains('hidden') || revealSession || !$('#results-scene').classList.contains('hidden')) return;
     stopWishAnimationVideo();
     meteor.classList.remove('hidden');
     clearTimeout(animationTimer);
