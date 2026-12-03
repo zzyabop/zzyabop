@@ -3,7 +3,7 @@ import { RULES, createPoolState, getFiveRate, getFourRate, getRadianceChance, si
 import { addWishes, fetchWishes, getAllWishes, clearWishes, loadLocal, saveLocal, removeLocal } from './storage.js';
 import { createEditor } from './editor.js';
 import { createViews } from './views.js';
-import { itemArt, revealArt, imageFallback } from './art.js';
+import { itemArt, revealArt, preloadRevealArt, imageFallback } from './art.js';
 import { characterWishTitle } from './banners.js';
 
 const $ = selector => document.querySelector(selector);
@@ -395,6 +395,14 @@ function stopWishAnimationVideo() {
 
 let revealSession = null;
 
+function shouldRevealSequentially(records) {
+  return records.length > 1 && records.length <= 10 && state.settings.animation === 'full' && !state.settings.motion;
+}
+
+function preloadUpcomingReveal(records, index = 0) {
+  preloadRevealArt(records.slice(index, index + 3).map(record => ITEMS.get(record.itemId)));
+}
+
 function setOverlaySkip(label) {
   const button = $('#skip-animation');
   button.innerHTML = `${label}<svg><use href="#i-chevron"/></svg>`;
@@ -430,6 +438,7 @@ function renderRevealStep() {
   const { records, index } = revealSession;
   const record = records[index];
   const item = ITEMS.get(record.itemId);
+  preloadUpcomingReveal(records, index);
   const scene = $('#reveal-scene');
   scene.className = `reveal-scene rarity-${record.rarity} ${item.kind}${record.isRadiance ? ' radiance' : ''}`;
   scene.setAttribute('aria-label', `第 ${index + 1} 抽，${record.rarity} 星${item.kind === 'character' ? '角色' : '武器'}，${item.name}`);
@@ -440,7 +449,7 @@ function renderRevealStep() {
   $('#reveal-stage').innerHTML = `
     <div class="reveal-burst" aria-hidden="true"></div><div class="reveal-ring" aria-hidden="true"></div>
     <article class="reveal-item ${item.kind}">
-      <div class="reveal-item-art"><img src="${revealArt(item)}" ${imageFallback(item)} alt="${escapeHtml(item.name)}"></div>
+      <div class="reveal-item-art"><img src="${revealArt(item)}" ${imageFallback(item)} decoding="async" fetchpriority="high" alt="${escapeHtml(item.name)}"></div>
       <div class="reveal-item-copy">
         <span class="reveal-kicker">${kicker}</span>
         ${record.isNew ? '<span class="reveal-new">NEW</span>' : ''}
@@ -479,7 +488,7 @@ function advanceSequentialReveal() {
 function revealResults(records) {
   clearTimeout(animationTimer);
   stopWishAnimationVideo();
-  const sequential = records.length > 1 && records.length <= 10 && state.settings.animation === 'full' && !state.settings.motion;
+  const sequential = shouldRevealSequentially(records);
   if (sequential) startSequentialReveal(records);
   else showResultSummary(records);
 }
@@ -490,6 +499,7 @@ function showWishResults(records) {
   revealSession = null;
   const overlay = $('#wish-overlay');
   overlay._records = records;
+  if (shouldRevealSequentially(records)) preloadUpcomingReveal(records);
   overlay.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   const maxRarity = Math.max(...records.map(record => record.rarity));
